@@ -12,6 +12,7 @@ export default function IncidentsPage() {
   const [priority, setPriority] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const hasFilters = Boolean(status || category || priority || search);
   const { data, isLoading, error } = useQuery({
     queryKey: ['incidents', status, category, priority, search, page],
     queryFn: async () => (await api.get('/incidents', { params: { status, category, priority, search, page, limit: 10 } })).data as {
@@ -39,6 +40,17 @@ export default function IncidentsPage() {
       </div>
       {isLoading && <p>Loading incidents...</p>}
       {error && <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-700">Unable to load incidents.</p>}
+      {data?.incidents.length === 0 && (
+        <section className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
+          <h2 className="font-semibold text-slate-800">No incidents found</h2>
+          <p className="mt-1 text-sm text-slate-500">Try changing your search or filters.</p>
+          {hasFilters && (
+            <button onClick={() => { setSearch(''); setStatus(''); setCategory(''); setPriority(''); setPage(1); }} className="mt-3 text-sm font-semibold text-brand-700">
+              Clear filters
+            </button>
+          )}
+        </section>
+      )}
       <div className="grid gap-3 lg:grid-cols-2">
         {data?.incidents.map((incident) => <IncidentCard key={incident._id} incident={incident} />)}
       </div>

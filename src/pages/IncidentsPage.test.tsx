@@ -39,4 +39,19 @@ describe('IncidentsPage pagination', () => {
     })));
     queryClient.clear();
   });
+
+  it('explains empty results and offers to clear active filters', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter><IncidentsPage /></MemoryRouter>
+      </QueryClientProvider>
+    );
+
+    await screen.findByText('No incidents found');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search incidents' }), { target: { value: 'wifi' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Clear filters' }));
+    expect((screen.getByRole('textbox', { name: 'Search incidents' }) as HTMLInputElement).value).toBe('');
+    queryClient.clear();
+  });
 });
