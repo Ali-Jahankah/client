@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
+import ResolutionProgress from '../components/ResolutionProgress';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -31,6 +32,7 @@ export default function DashboardPage() {
           </div>
         ))}
       </div>
+      <ResolutionProgress total={data?.total || 0} resolved={data?.resolved || 0} closed={data?.closed || 0} />
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <Summary title="Priority" items={data?.priorities || []} />
         <Summary title="Category" items={data?.categories || []} />
