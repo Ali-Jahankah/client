@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import { api, type Incident, type User } from '../api';
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
+import { buildIncidentUpdate } from './incidentUpdatePayload';
 
 export default function IncidentDetailPage() {
   const { id } = useParams();
@@ -30,11 +31,7 @@ export default function IncidentDetailPage() {
   const [message, setMessage] = useState('');
 
   const mutation = useMutation({
-    mutationFn: () => api.patch(`/incidents/${id}`, {
-      status: status || undefined,
-      assignedTo: assignedTo || null,
-      resolutionNotes: notes || undefined
-    }),
+    mutationFn: () => api.patch(`/incidents/${id}`, buildIncidentUpdate(status, assignedTo, notes)),
     onSuccess: () => {
       setMessage('Changes saved');
       queryClient.invalidateQueries({ queryKey: ['incident', id] });
@@ -79,7 +76,9 @@ export default function IncidentDetailPage() {
             </label>
             <label className="mb-3 block text-sm">Assigned staff
               <select value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
-                <option value="">Unassigned</option>{supportQuery.data?.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
+                <option value="">Keep current ({incident.assignedTo?.name || 'Unassigned'})</option>
+                <option value="__unassigned__">Unassign</option>
+                {supportQuery.data?.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
               </select>
             </label>
             <label className="mb-3 block text-sm">Resolution notes
