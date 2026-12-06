@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Incident } from '../api';
 import StatusBadge from './StatusBadge';
+import PriorityBadge from './PriorityBadge';
 
 export default function IncidentCard({ incident }: { incident: Incident }) {
   return (
@@ -10,8 +11,8 @@ export default function IncidentCard({ incident }: { incident: Incident }) {
         <StatusBadge status={incident.status} />
       </div>
       <p className="mb-3 line-clamp-2 text-sm text-slate-600">{incident.description}</p>
-      <div className="flex flex-wrap gap-3 text-xs text-slate-500">
-        <span>{incident.category}</span><span>{incident.priority} priority</span>
+      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+        <span>{incident.category}</span><PriorityBadge priority={incident.priority} />
         {incident.assignedTo && <span>Assigned to {incident.assignedTo.name}</span>}
       </div>
     </Link>
