@@ -5,6 +5,7 @@ import { api, type Incident, type User } from '../api';
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
 import { buildIncidentUpdate } from './incidentUpdatePayload';
+import IncidentHistoryPanel, { type HistoryEntry } from '../components/IncidentHistoryPanel';
 
 export default function IncidentDetailPage() {
   const { id } = useParams();
@@ -16,9 +17,7 @@ export default function IncidentDetailPage() {
   });
   const historyQuery = useQuery({
     queryKey: ['history', id],
-    queryFn: async () => (await api.get(`/incidents/${id}/history`)).data as {
-      _id: string; action: string; changes: Record<string, unknown>; createdAt: string; actor: User;
-    }[]
+    queryFn: async () => (await api.get(`/incidents/${id}/history`)).data as HistoryEntry[]
   });
   const supportQuery = useQuery({
     queryKey: ['support'],
@@ -87,17 +86,11 @@ export default function IncidentDetailPage() {
             <button disabled={mutation.isPending} onClick={() => mutation.mutate()} className="w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Save changes</button>
           </section>
         )}
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 font-semibold">Incident history</h2>
-          <div className="space-y-3">
-            {historyQuery.data?.map((entry) => (
-              <div key={entry._id} className="border-l-2 border-brand-100 pl-3">
-                <p className="text-sm font-medium">{entry.action}</p>
-                <p className="text-xs text-slate-500">{entry.actor?.name} - {new Date(entry.createdAt).toLocaleString('en-GB')}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <IncidentHistoryPanel
+          isLoading={historyQuery.isLoading}
+          isError={historyQuery.isError}
+          entries={historyQuery.data}
+        />
       </aside>
     </div>
   );
