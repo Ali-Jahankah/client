@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
+import PasswordChangeForm from '../components/PasswordChangeForm';
 
 export default function ProfilePage() {
   const { user, refresh } = useAuth();
@@ -46,6 +47,7 @@ export default function ProfilePage() {
         <p className="mb-4 text-sm text-slate-500">{user?.email} · <span className="capitalize">{user?.role}</span></p>
         <button disabled={saving} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{saving ? 'Saving...' : 'Save profile'}</button>
       </form>
+      <PasswordChangeForm />
     </div>
   );
 }
