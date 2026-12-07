@@ -11,9 +11,12 @@ interface Props {
   isLoading: boolean;
   isError: boolean;
   entries?: HistoryEntry[];
+  page?: number;
+  pages?: number;
+  onPageChange?: (page: number) => void;
 }
 
-export default function IncidentHistoryPanel({ isLoading, isError, entries = [] }: Props) {
+export default function IncidentHistoryPanel({ isLoading, isError, entries = [], page, pages, onPageChange }: Props) {
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-4">
       <h2 className="mb-3 font-semibold">Incident history</h2>
@@ -31,6 +34,13 @@ export default function IncidentHistoryPanel({ isLoading, isError, entries = [] 
             </div>
           ))}
         </div>
+      )}
+      {!isLoading && !isError && pages !== undefined && pages > 1 && page !== undefined && onPageChange && (
+        <nav aria-label="History pages" className="mt-4 flex items-center justify-between">
+          <button disabled={page <= 1} onClick={() => onPageChange(page - 1)} className="rounded border px-2 py-1 text-xs disabled:opacity-50">Previous</button>
+          <span className="text-xs text-slate-500">Page {page} of {pages}</span>
+          <button disabled={page >= pages} onClick={() => onPageChange(page + 1)} className="rounded border px-2 py-1 text-xs disabled:opacity-50">Next</button>
+        </nav>
       )}
     </section>
   );

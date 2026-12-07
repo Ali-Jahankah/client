@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import IncidentHistoryPanel from './IncidentHistoryPanel';
 
 describe('IncidentHistoryPanel', () => {
@@ -16,5 +16,12 @@ describe('IncidentHistoryPanel', () => {
   it('explains when no history has been recorded', () => {
     render(<IncidentHistoryPanel isLoading={false} isError={false} entries={[]} />);
     expect(screen.getByText('No updates have been recorded yet.')).toBeInTheDocument();
+  });
+
+  it('moves to the next history page', () => {
+    const onPageChange = vi.fn();
+    render(<IncidentHistoryPanel isLoading={false} isError={false} entries={[]} page={1} pages={3} onPageChange={onPageChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(onPageChange).toHaveBeenCalledWith(2);
   });
 });
