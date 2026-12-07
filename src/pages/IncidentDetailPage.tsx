@@ -10,14 +10,17 @@ import IncidentHistoryPanel, { type HistoryEntry } from '../components/IncidentH
 export default function IncidentDetailPage() {
   const { id } = useParams();
   const { user } = useAuth();
+  const [historyPage, setHistoryPage] = useState(1);
   const queryClient = useQueryClient();
   const incidentQuery = useQuery({
     queryKey: ['incident', id],
     queryFn: async () => (await api.get<Incident>(`/incidents/${id}`)).data
   });
   const historyQuery = useQuery({
-    queryKey: ['history', id],
-    queryFn: async () => (await api.get(`/incidents/${id}/history`)).data as HistoryEntry[]
+    queryKey: ['history', id, historyPage],
+    queryFn: async () => (await api.get(`/incidents/${id}/history`, {
+      params: { page: historyPage, limit: 5 }
+    })).data as { history: HistoryEntry[]; pagination: { page: number; pages: number } }
   });
   const supportQuery = useQuery({
     queryKey: ['support'],
@@ -89,7 +92,10 @@ export default function IncidentDetailPage() {
         <IncidentHistoryPanel
           isLoading={historyQuery.isLoading}
           isError={historyQuery.isError}
-          entries={historyQuery.data}
+          entries={historyQuery.data?.history}
+          page={historyQuery.data?.pagination.page}
+          pages={historyQuery.data?.pagination.pages}
+          onPageChange={setHistoryPage}
         />
       </aside>
     </div>
