@@ -18,11 +18,13 @@ export default function Layout() {
           <NavLink to="/incidents" className={linkClass}>Incidents</NavLink>
           {user?.role === 'student' && <NavLink to="/incidents/new" className={linkClass}>Report incident</NavLink>}
           <NavLink to="/profile" className={linkClass}>Profile</NavLink>
+          <button onClick={logout} className="rounded-lg px-3 py-2 text-left text-sm font-medium text-red-700 hover:bg-red-50 md:mt-2">
+            Sign out
+          </button>
         </nav>
         <div className="mt-4 hidden border-t pt-4 md:block">
           <p className="text-sm font-semibold">{user?.name}</p>
           <p className="mb-3 text-xs capitalize text-slate-500">{user?.role}</p>
-          <button onClick={logout} className="text-sm font-medium text-red-700">Sign out</button>
         </div>
       </aside>
       <main className="min-w-0 flex-1 p-4 md:p-8">
