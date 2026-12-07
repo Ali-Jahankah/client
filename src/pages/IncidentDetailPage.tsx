@@ -70,7 +70,14 @@ export default function IncidentDetailPage() {
         {user?.role !== 'student' && (
           <section className="rounded-xl border border-slate-200 bg-white p-4">
             <h2 className="mb-3 font-semibold">Manage incident</h2>
-            {message && <p role="status" className="mb-3 text-sm text-brand-700">{message}</p>}
+            {message && (
+              <p
+                role={message === 'Changes saved' ? 'status' : 'alert'}
+                className={`mb-3 text-sm ${message === 'Changes saved' ? 'text-brand-700' : 'text-red-700'}`}
+              >
+                {message}
+              </p>
+            )}
             <label className="mb-3 block text-sm">Status
               <select value={status} onChange={(e) => setStatus(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
                 <option value="">Keep current</option>{['Open', 'In Progress', 'Resolved', 'Closed'].map((item) => <option key={item}>{item}</option>)}
